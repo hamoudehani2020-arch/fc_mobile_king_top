@@ -1,4 +1,9 @@
 module.exports = async function (req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.status(200).end();
+
   res.setHeader("Content-Type", "application/json");
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
 
@@ -10,7 +15,6 @@ module.exports = async function (req, res) {
     return res.status(500).json({ ok: false, error: "متغيرات Upstash Redis غير مضافة في Vercel" });
   }
 
-  // جلب التشكيلات والإعدادات للزبائن
   if (req.method === "GET") {
     try {
       const r = await fetch(url, {
@@ -30,7 +34,6 @@ module.exports = async function (req, res) {
     }
   }
 
-  // التحقق من رمز الإدارة أو حفظ التعديلات عبر المتغير السري FC_ADMIN_PIN
   if (req.method === "POST") {
     if (!ADMIN_PIN) {
       return res.status(500).json({ ok: false, error: "المتغير السري FC_ADMIN_PIN غير مضاف في Vercel" });
