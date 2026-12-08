@@ -26,6 +26,7 @@ main{max-width:1050px;margin:auto;padding:16px 13px 40px}
 .details{padding:11px}.details h3{font-size:15px;margin:0 0 6px}.ovr{font-size:12px;color:var(--gold);margin-bottom:9px}
 .prices{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0 11px}.prices span{font-size:11px;color:#d9e2ef;background:#203653;border-radius:8px;padding:7px}.prices span:last-child{grid-column:1/-1}
 .buy,.goldBtn{border:0;border-radius:10px;padding:11px;background:linear-gradient(90deg,#f0cc7c,#c9973c);color:#172238;font-weight:bold;cursor:pointer;width:100%}
+.buy:disabled,.goldBtn:disabled{opacity:.6;cursor:not-allowed}
 .empty{grid-column:1/-1;text-align:center;padding:30px 15px;color:var(--muted);border:1px dashed #536783;border-radius:15px;line-height:1.8}
 footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;display:none;align-items:center;justify-content:center;padding:12px}
@@ -50,6 +51,7 @@ footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 15px}.stat{background:#203653;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:#dce5f0;font-size:12px}.stat b{display:block;color:var(--gold);font-size:17px}
 .note{color:var(--muted);font-size:12px;line-height:1.7}
 .payChoice{display:block;background:#203653;border-radius:10px;padding:10px;margin:7px 0;font-size:13px}
+.syncStatus{font-size:12px;font-weight:bold;margin-top:8px;text-align:center}
 @media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:170px}}
 </style>
 </head>
@@ -62,9 +64,9 @@ footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
 </header>
 <main>
  <section class="hero"><h1>اختر تشكيلتك المفضلة ⚽</h1><p>تصفّح التشكيلات المتاحة، شاهد الأسعار بثلاث عملات، واطلب بسهولة عبر واتساب.</p></section>
- <div class="sectionHead"><h2>التشكيلات المتاحة</h2><span class="count" id="count">0 تشكيلة</span></div>
+ <div class="sectionHead"><h2>التشكيلات المتاحة</h2><span class="count" id="count">جاري التحميل...</span></div>
  <div class="tools"><input id="search" type="search" placeholder="ابحث باسم التشكيلة أو التقييم"><select id="sort"><option value="new">الأحدث</option><option value="high">الأعلى تقييمًا</option><option value="low">الأقل تقييمًا</option></select></div>
- <section class="grid" id="products"><div class="empty">لا توجد تشكيلات معروضة بعد.<br>يمكنك إضافتها من غرفة الإدارة.</div></section>
+ <section class="grid" id="products"><div class="empty">جاري جلب التشكيلات من السيرفر... ⏳</div></section>
  <footer>FC MOBILE KING TOP 👑</footer>
 </main>
 
@@ -83,10 +85,12 @@ footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
   <div id="loginBox">
    <div class="field"><label>رمز دخول الإدارة</label><input id="adminPin" type="password" inputmode="numeric" placeholder="أدخل رمز الإدارة"></div>
    <button type="button" class="goldBtn" id="loginBtn">دخول إلى الإدارة</button>
-   <p class="note">رمز الدخول التجريبي الذي اخترته محفوظ في هذه النسخة.</p>
+   <p class="syncStatus" id="loginStatus" style="color:#ff8a98"></p>
+   <p class="note">يتم التحقق من الرمز عبر السيرفر السري بأمان تام.</p>
   </div>
   <div id="adminPanel" hidden>
    <div class="stats"><div class="stat"><b id="activeCount">0</b>معروضة</div><div class="stat"><b id="soldCount">0</b>مباعة</div></div>
+   <p class="syncStatus" id="cloudStatus" style="color:#4ade80"></p>
    <h3 style="font-size:15px;color:var(--gold)">إضافة أو تعديل تشكيلة</h3>
    <input type="hidden" id="productId">
    <div class="field"><label>اسم التشكيلة</label><input id="name" placeholder="مثال: تشكيلة الأحلام"></div>
@@ -95,7 +99,7 @@ footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
    <div class="field"><label>السعر بالدولار</label><input id="usd" type="number" step="0.01" placeholder="0"></div>
    <div class="field"><label>السعر بالليرة التركية</label><input id="tryPrice" type="number" step="0.01" placeholder="0"></div>
    <div class="field"><label>السعر بالليرة السورية</label><input id="syp" type="number" step="1" placeholder="0"></div>
-   <div class="rowBtns"><button type="button" class="goldBtn" id="saveProduct">حفظ التشكيلة</button><button type="button" class="softBtn" id="clearForm">تفريغ الحقول</button></div>
+   <div class="rowBtns"><button type="button" class="goldBtn" id="saveProduct">حفظ ونشر التشكيلة للجميع</button><button type="button" class="softBtn" id="clearForm">تفريغ الحقول</button></div>
    <hr style="border:0;border-top:1px solid #3b506d;margin:18px 0">
    <h3 style="font-size:15px;color:var(--gold)">التشكيلات وإدارة البيع</h3>
    <div id="adminList"></div>
@@ -105,8 +109,7 @@ footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
    <div class="field"><label>تعليمات شام كاش دولار</label><textarea id="shamUsd"></textarea></div>
    <div class="field"><label>تعليمات شام كاش سوري</label><textarea id="shamSyp"></textarea></div>
    <div class="field"><label>تعليمات الثقة سوري</label><textarea id="trustSyp"></textarea></div>
-   <button type="button" class="goldBtn" id="saveSettings">حفظ الإعدادات</button>
-   <p class="note">ملاحظة: هذه نسخة محلية تجريبية؛ البيانات تظهر على الجهاز والمتصفح نفسه فقط.</p>
+   <button type="button" class="goldBtn" id="saveSettings">حفظ ونشر الإعدادات للجميع</button>
   </div>
  </section>
 </div>
@@ -129,72 +132,316 @@ footer{text-align:center;color:#8493a9;font-size:11px;padding:25px 10px}
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
-const STORE_KEY='fck_rebuilt_products_v1';
-const SETTINGS_KEY='fck_rebuilt_settings_v1';
-const ADMIN_PIN='1979198520132815';
-let products=[], settings={wa:'84995359108',shamUsd:'',shamSyp:'',trustSyp:''}, chosen=null, imageData='';
+const API_URL = '/api/fc-store';
+const STORE_KEY = 'fck_rebuilt_products_v1';
+const SETTINGS_KEY = 'fck_rebuilt_settings_v1';
 
-function read(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
-function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){alert('تعذّر حفظ البيانات. ربما مساحة التخزين ممتلئة.');return false}}
-products=read(STORE_KEY,[]);
-settings={...settings,...read(SETTINGS_KEY,{})};
-function esc(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function open(id){$(id).classList.add('open')}
-function close(id){$(id).classList.remove('open')}
-function saveProducts(){write(STORE_KEY,products)}
-function renderStore(){
- const query=$('search').value.trim().toLowerCase();
- let list=products.filter(p=>!p.sold && (String(p.name)+' '+String(p.ovr)).toLowerCase().includes(query));
- if($('sort').value==='high')list.sort((a,b)=>(+b.ovr||0)-(+a.ovr||0));
- if($('sort').value==='low')list.sort((a,b)=>(+a.ovr||0)-(+b.ovr||0));
- $('count').textContent=list.length+' تشكيلة متاحة';
- if(!list.length){$('products').innerHTML='<div class="empty">لا توجد تشكيلات متاحة حاليًا.<br>تابعنا لمعرفة التشكيلات الجديدة 👑</div>';return}
- $('products').innerHTML=list.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${p.image}" alt="صورة التشكيلة">`:'⚽'}</div><div class="details"><h3>${esc(p.name)}</h3><div class="ovr">⭐ التقييم ${esc(p.ovr)} OVR</div><div class="prices"><span>💵 ${esc(p.usd||'—')} $</span><span>🇹🇷 ${esc(p.tryPrice||'—')} ₺</span><span>🇸🇾 ${esc(p.syp||'—')} ل.س</span></div><button type="button" class="buy" data-order="${esc(p.id)}">شراء / طلب عبر واتساب</button></div></article>`).join('');
+let products = [];
+let settings = { wa: '84995359108', shamUsd: '', shamSyp: '', trustSyp: '' };
+let chosen = null;
+let imageData = '';
+let sessionPin = '';
+
+function readLocal(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
 }
-function renderAdmin(){
- const active=products.filter(p=>!p.sold), sold=products.filter(p=>p.sold);
- $('activeCount').textContent=active.length;$('soldCount').textContent=sold.length;
- const rows=products.map(p=>`<div class="listRow"><span>${esc(p.name)} · ${esc(p.ovr)} OVR ${p.sold?'· مباعة':''}</span><span>${p.sold?`<button type="button" class="mini restore" data-restore="${esc(p.id)}">إعادة عرض</button>`:`<button type="button" class="mini sold" data-sold="${esc(p.id)}">تم البيع</button>`} <button type="button" class="mini edit" data-edit="${esc(p.id)}">تعديل</button> <button type="button" class="mini delete" data-delete="${esc(p.id)}">حذف</button></span></div>`).join('');
- $('adminList').innerHTML=rows||'<p class="note">لم تضف أي تشكيلة بعد.</p>';
+function writeLocal(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
 }
-function clearForm(){['productId','name','ovr','image','usd','tryPrice','syp'].forEach(id=>$(id).value='');imageData=''}
-function fillSettings(){$('waNumber').value=settings.wa||'';$('shamUsd').value=settings.shamUsd||'';$('shamSyp').value=settings.shamSyp||'';$('trustSyp').value=settings.trustSyp||''}
-function selectedPayment(){return document.querySelector('input[name="payment"]:checked').value}
-function updatePaymentInfo(){const v=selectedPayment();const detail=v==='شام كاش دولار'?settings.shamUsd:v==='شام كاش سوري'?settings.shamSyp:settings.trustSyp;$('paymentDetails').textContent=detail?('تعليمات الدفع: '+detail):'سترسل الإدارة تفاصيل الدفع بعد تأكيد الطلب.'}
-function startOrder(id){chosen=products.find(p=>p.id===id);if(!chosen)return;$('orderInfo').innerHTML=`<b>${esc(chosen.name)}</b><br>التقييم: ${esc(chosen.ovr)} OVR<br>الأسعار: ${esc(chosen.usd||'—')} $ · ${esc(chosen.tryPrice||'—')} ₺ · ${esc(chosen.syp||'—')} ل.س`;document.querySelector('input[name="payment"][value="شام كاش دولار"]').checked=true;updatePaymentInfo();open('orderOverlay')}
-$('menuBtn').addEventListener('click',()=>open('drawerOverlay'));
-$('closeMenu').addEventListener('click',()=>close('drawerOverlay'));
-$('drawerOverlay').addEventListener('click',e=>{if(e.target===$('drawerOverlay'))close('drawerOverlay')});
-$('openAdmin').addEventListener('click',()=>{close('drawerOverlay');$('adminPin').value='';$('loginBox').hidden=false;$('adminPanel').hidden=true;open('adminOverlay')});
-$('contactWhatsApp').addEventListener('click',()=>{close('drawerOverlay');const n=(settings.wa||'').replace(/\D/g,'');if(!n){alert('أضف رقم واتساب من غرفة الإدارة.');return}location.href='https://wa.me/'+n});
-$('loginBtn').addEventListener('click',()=>{const pin=$('adminPin').value.replace(/\s/g,'');if(pin===ADMIN_PIN){$('loginBox').hidden=true;$('adminPanel').hidden=false;fillSettings();renderAdmin()}else alert('رمز الدخول غير صحيح.')});
-document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>close(btn.dataset.close)));
-$('saveProduct').addEventListener('click',()=>{
- const name=$('name').value.trim(),ovr=$('ovr').value.trim();if(!name||!ovr){alert('اكتب اسم التشكيلة والتقييم أولًا.');return}
- const id=$('productId').value||String(Date.now());const old=products.find(p=>p.id===id);
- const item={id,name,ovr,usd:$('usd').value,tryPrice:$('tryPrice').value,syp:$('syp').value,image:imageData||old?.image||'',sold:old?.sold||false};
- products=products.filter(p=>p.id!==id);products.unshift(item);saveProducts();clearForm();renderStore();renderAdmin();alert('تم حفظ التشكيلة بنجاح.');
+
+products = readLocal(STORE_KEY, []);
+settings = { ...settings, ...readLocal(SETTINGS_KEY, {}) };
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function open(id) { $(id).classList.add('open'); }
+function close(id) { $(id).classList.remove('open'); }
+
+function setCloudMsg(text, isError = false) {
+  const el = $('cloudStatus');
+  if (!el) return;
+  el.style.color = isError ? '#ff8a98' : '#4ade80';
+  el.textContent = text;
+}
+
+async function loadFromCloud() {
+  try {
+    const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const json = await res.json();
+    if (json.ok && json.data) {
+      if (Array.isArray(json.data.products)) {
+        products = json.data.products;
+        writeLocal(STORE_KEY, products);
+      }
+      if (json.data.settings) {
+        settings = { ...settings, ...json.data.settings };
+        writeLocal(SETTINGS_KEY, settings);
+      }
+    }
+  } catch (e) {}
+  renderStore();
+  if (sessionPin) renderAdmin();
+}
+
+async function syncToCloud() {
+  writeLocal(STORE_KEY, products);
+  writeLocal(SETTINGS_KEY, settings);
+  if (!sessionPin) return false;
+
+  setCloudMsg('⏳ جاري الحفظ والمزامنة على السيرفر...');
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pin: sessionPin,
+        products: products,
+        settings: settings
+      })
+    });
+    const json = await res.json();
+    if (json.ok) {
+      setCloudMsg('✅ تم الحفظ والنشر بنجاح لجميع الزبائن!');
+      return true;
+    } else {
+      setCloudMsg('❌ خطأ: ' + (json.error || 'فشل الحفظ'), true);
+      return false;
+    }
+  } catch (e) {
+    setCloudMsg('❌ تعذر الاتصال بالسيرفر.', true);
+    return false;
+  }
+}
+
+function renderStore() {
+  const query = $('search').value.trim().toLowerCase();
+  let list = products.filter(p => !p.sold && (String(p.name) + ' ' + String(p.ovr)).toLowerCase().includes(query));
+  if ($('sort').value === 'high') list.sort((a, b) => (+b.ovr || 0) - (+a.ovr || 0));
+  if ($('sort').value === 'low') list.sort((a, b) => (+a.ovr || 0) - (+b.ovr || 0));
+  $('count').textContent = list.length + ' تشكيلة متاحة';
+  if (!list.length) {
+    $('products').innerHTML = '<div class="empty">لا توجد تشكيلات متاحة حاليًا.<br>تابعنا لمعرفة التشكيلات الجديدة 👑</div>';
+    return;
+  }
+  $('products').innerHTML = list.map(p => `<article class="card"><div class="photo">${p.image ? `<img src="${p.image}" alt="صورة التشكيلة">` : '⚽'}</div><div class="details"><h3>${esc(p.name)}</h3><div class="ovr">⭐ التقييم ${esc(p.ovr)} OVR</div><div class="prices"><span>💵 ${esc(p.usd || '—')} $</span><span>🇹🇷 ${esc(p.tryPrice || '—')} ₺</span><span>🇸🇾 ${esc(p.syp || '—')} ل.س</span></div><button type="button" class="buy" data-order="${esc(p.id)}">شراء / طلب عبر واتساب</button></div></article>`).join('');
+}
+
+function renderAdmin() {
+  const active = products.filter(p => !p.sold), sold = products.filter(p => p.sold);
+  $('activeCount').textContent = active.length;
+  $('soldCount').textContent = sold.length;
+  const rows = products.map(p => `<div class="listRow"><span>${esc(p.name)} · ${esc(p.ovr)} OVR ${p.sold ? '· مباعة' : ''}</span><span>${p.sold ? `<button type="button" class="mini restore" data-restore="${esc(p.id)}">إعادة عرض</button>` : `<button type="button" class="mini sold" data-sold="${esc(p.id)}">تم البيع</button>`} <button type="button" class="mini edit" data-edit="${esc(p.id)}">تعديل</button> <button type="button" class="mini delete" data-delete="${esc(p.id)}">حذف</button></span></div>`).join('');
+  $('adminList').innerHTML = rows || '<p class="note">لم تضف أي تشكيلة بعد.</p>';
+}
+
+function clearForm() {
+  ['productId', 'name', 'ovr', 'image', 'usd', 'tryPrice', 'syp'].forEach(id => $(id).value = '');
+  imageData = '';
+}
+function fillSettings() {
+  $('waNumber').value = settings.wa || '';
+  $('shamUsd').value = settings.shamUsd || '';
+  $('shamSyp').value = settings.shamSyp || '';
+  $('trustSyp').value = settings.trustSyp || '';
+}
+function selectedPayment() {
+  return document.querySelector('input[name="payment"]:checked').value;
+}
+function updatePaymentInfo() {
+  const v = selectedPayment();
+  const detail = v === 'شام كاش دولار' ? settings.shamUsd : v === 'شام كاش سوري' ? settings.shamSyp : settings.trustSyp;
+  $('paymentDetails').textContent = detail ? ('تعليمات الدفع: ' + detail) : 'سترسل الإدارة تفاصيل الدفع بعد تأكيد الطلب.';
+}
+function startOrder(id) {
+  chosen = products.find(p => p.id === id);
+  if (!chosen) return;
+  $('orderInfo').innerHTML = `<b>${esc(chosen.name)}</b><br>التقييم: ${esc(chosen.ovr)} OVR<br>الأسعار: ${esc(chosen.usd || '—')} $ · ${esc(chosen.tryPrice || '—')} ₺ · ${esc(chosen.syp || '—')} ل.س`;
+  document.querySelector('input[name="payment"][value="شام كاش دولار"]').checked = true;
+  updatePaymentInfo();
+  open('orderOverlay');
+}
+
+$('menuBtn').addEventListener('click', () => open('drawerOverlay'));
+$('closeMenu').addEventListener('click', () => close('drawerOverlay'));
+$('drawerOverlay').addEventListener('click', e => { if (e.target === $('drawerOverlay')) close('drawerOverlay'); });
+$('openAdmin').addEventListener('click', () => {
+  close('drawerOverlay');
+  if (sessionPin) {
+    $('loginBox').hidden = true;
+    $('adminPanel').hidden = false;
+    fillSettings();
+    renderAdmin();
+  } else {
+    $('adminPin').value = '';
+    $('loginStatus').textContent = '';
+    $('loginBox').hidden = false;
+    $('adminPanel').hidden = true;
+  }
+  open('adminOverlay');
 });
-$('clearForm').addEventListener('click',clearForm);
-$('image').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{imageData=reader.result};reader.readAsDataURL(file)});
-$('adminList').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const id=b.dataset.sold||b.dataset.restore||b.dataset.edit||b.dataset.delete;if(!id)return;const item=products.find(p=>p.id===id);if(!item)return;
- if(b.dataset.sold!==undefined){item.sold=true;saveProducts();renderAdmin();renderStore()}
- else if(b.dataset.restore!==undefined){item.sold=false;saveProducts();renderAdmin();renderStore()}
- else if(b.dataset.delete!==undefined){if(confirm('هل تريد حذف التشكيلة نهائيًا؟')){products=products.filter(p=>p.id!==id);saveProducts();renderAdmin();renderStore()}}
- else if(b.dataset.edit!==undefined){$('productId').value=item.id;$('name').value=item.name;$('ovr').value=item.ovr;$('usd').value=item.usd;$('tryPrice').value=item.tryPrice;$('syp').value=item.syp;imageData=item.image||'';window.scrollTo({top:0,behavior:'smooth'})}
+$('contactWhatsApp').addEventListener('click', () => {
+  close('drawerOverlay');
+  const n = (settings.wa || '').replace(/\D/g, '');
+  if (!n) { alert('أضف رقم واتساب من غرفة الإدارة.'); return; }
+  location.href = 'https://wa.me/' + n;
 });
-$('saveSettings').addEventListener('click',()=>{settings={wa:$('waNumber').value.trim(),shamUsd:$('shamUsd').value.trim(),shamSyp:$('shamSyp').value.trim(),trustSyp:$('trustSyp').value.trim()};write(SETTINGS_KEY,settings);alert('تم حفظ إعدادات التواصل والدفع.')});
-$('products').addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b)startOrder(b.dataset.order)});
-$('search').addEventListener('input',renderStore);$('sort').addEventListener('change',renderStore);
-document.querySelectorAll('input[name="payment"]').forEach(r=>r.addEventListener('change',updatePaymentInfo));
-$('sendWhatsApp').addEventListener('click',()=>{
- if(!chosen)return;const phone=(settings.wa||'').replace(/\D/g,'');if(!phone){alert('رقم واتساب غير مضبوط في غرفة الإدارة.');return}
- const method=selectedPayment();const msg=`السلام عليكم ورحمة الله وبركاته 🌹\n\nأريد طلب التشكيلة التالية من متجر FC MOBILE KING TOP 👑⚽\n\n📌 اسم التشكيلة: ${chosen.name}\n⭐ التقييم: ${chosen.ovr} OVR\n💵 السعر بالدولار: ${chosen.usd||'—'} $\n🇹🇷 السعر بالليرة التركية: ${chosen.tryPrice||'—'} ₺\n🇸🇾 السعر بالليرة السورية: ${chosen.syp||'—'} ل.س\n\n💳 طريقة الدفع: ${method}\n\nأرجو تأكيد الطلب وإرسال تفاصيل الدفع.\nشكرًا لثقتكم بنا ❤️\n#FC MOBILE KING TOP#`;
- location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+
+$('loginBtn').addEventListener('click', async () => {
+  const pin = $('adminPin').value.replace(/\s/g, '');
+  if (!pin) return;
+  const btn = $('loginBtn');
+  const st = $('loginStatus');
+  btn.disabled = true;
+  btn.textContent = 'جاري التحقق...';
+  st.textContent = '';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'verify', pin })
+    });
+    const json = await res.json();
+    if (json.ok) {
+      sessionPin = pin;
+      $('loginBox').hidden = true;
+      $('adminPanel').hidden = false;
+      fillSettings();
+      renderAdmin();
+      setCloudMsg('متصل بالسيرفر السري بنجاح ✓');
+    } else {
+      st.textContent = json.error || 'رمز الدخول غير صحيح.';
+    }
+  } catch (e) {
+    st.textContent = 'تعذر الاتصال بالسيرفر.';
+  }
+  btn.disabled = false;
+  btn.textContent = 'دخول إلى الإدارة';
 });
-renderStore();
+
+document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => close(btn.dataset.close)));
+
+$('saveProduct').addEventListener('click', async () => {
+  const name = $('name').value.trim(), ovr = $('ovr').value.trim();
+  if (!name || !ovr) { alert('اكتب اسم التشكيلة والتقييم أولًا.'); return; }
+  const id = $('productId').value || String(Date.now());
+  const old = products.find(p => p.id === id);
+  const item = {
+    id,
+    name,
+    ovr,
+    usd: $('usd').value,
+    tryPrice: $('tryPrice').value,
+    syp: $('syp').value,
+    image: imageData || old?.image || '',
+    sold: old?.sold || false
+  };
+  products = products.filter(p => p.id !== id);
+  products.unshift(item);
+  clearForm();
+  renderStore();
+  renderAdmin();
+
+  const btn = $('saveProduct');
+  btn.disabled = true;
+  await syncToCloud();
+  btn.disabled = false;
+});
+
+$('clearForm').addEventListener('click', clearForm);
+
+$('image').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxDim = 480;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
+      else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      imageData = canvas.toDataURL('image/jpeg', 0.78);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+$('adminList').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.dataset.sold || b.dataset.restore || b.dataset.edit || b.dataset.delete;
+  if (!id) return;
+  const item = products.find(p => p.id === id);
+  if (!item) return;
+
+  if (b.dataset.sold !== undefined) {
+    item.sold = true;
+    renderAdmin();
+    renderStore();
+    await syncToCloud();
+  } else if (b.dataset.restore !== undefined) {
+    item.sold = false;
+    renderAdmin();
+    renderStore();
+    await syncToCloud();
+  } else if (b.dataset.delete !== undefined) {
+    if (confirm('هل تريد حذف التشكيلة نهائيًا؟')) {
+      products = products.filter(p => p.id !== id);
+      renderAdmin();
+      renderStore();
+      await syncToCloud();
+    }
+  } else if (b.dataset.edit !== undefined) {
+    $('productId').value = item.id;
+    $('name').value = item.name;
+    $('ovr').value = item.ovr;
+    $('usd').value = item.usd;
+    $('tryPrice').value = item.tryPrice;
+    $('syp').value = item.syp;
+    imageData = item.image || '';
+    $('adminOverlay').querySelector('.dialog').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+$('saveSettings').addEventListener('click', async () => {
+  settings = {
+    wa: $('waNumber').value.trim(),
+    shamUsd: $('shamUsd').value.trim(),
+    shamSyp: $('shamSyp').value.trim(),
+    trustSyp: $('trustSyp').value.trim()
+  };
+  const btn = $('saveSettings');
+  btn.disabled = true;
+  await syncToCloud();
+  btn.disabled = false;
+});
+
+$('products').addEventListener('click', e => {
+  const b = e.target.closest('[data-order]');
+  if (b) startOrder(b.dataset.order);
+});
+$('search').addEventListener('input', renderStore);
+$('sort').addEventListener('change', renderStore);
+document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener('change', updatePaymentInfo));
+
+$('sendWhatsApp').addEventListener('click', () => {
+  if (!chosen) return;
+  const phone = (settings.wa || '').replace(/\D/g, '');
+  if (!phone) { alert('رقم واتساب غير مضبوط في غرفة الإدارة.'); return; }
+  const method = selectedPayment();
+  const msg = `السلام عليكم ورحمة الله وبركاته 🌹\n\nأريد طلب التشكيلة التالية من متجر FC MOBILE KING TOP 👑⚽\n\n📌 اسم التشكيلة: ${chosen.name}\n⭐ التقييم: ${chosen.ovr} OVR\n💵 السعر بالدولار: ${chosen.usd || '—'} $\n🇹🇷 السعر بالليرة التركية: ${chosen.tryPrice || '—'} ₺\n🇸🇾 السعر بالليرة السورية: ${chosen.syp || '—'} ل.س\n\n💳 طريقة الدفع: ${method}\n\nأرجو تأكيد الطلب وإرسال تفاصيل الدفع.\nشكرًا لثقتكم بنا ❤️\n#FC MOBILE KING TOP#`;
+  location.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+});
+
+loadFromCloud();
 })();
 </script>
 </body>
-  </html>
+</html>
